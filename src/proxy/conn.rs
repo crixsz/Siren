@@ -63,6 +63,9 @@ impl<'a> ProxyStream<'a> {
 
     pub async fn process(&mut self) -> Result<()> {
         self.fill_buffer_until(62).await?;
+        if self.buffer.len() < 62 {
+            return Ok(());
+        }
         let peeked_buffer = self.peek_buffer(62);
 
         if peeked_buffer[0] == 0 {
@@ -157,6 +160,8 @@ impl<'a> AsyncWrite for ProxyStream<'a> {
     }
 
     fn poll_shutdown(self: Pin<&mut Self>, _: &mut Context<'_>) -> Poll<tokio::io::Result<()>> {
-        unimplemented!()
+        let this = self.project();
+        let _ = this.ws.close(None::<u16>, None::<&str>);
+        Poll::Ready(Ok(()))
     }
 }

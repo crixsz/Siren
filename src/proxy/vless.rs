@@ -40,8 +40,9 @@ impl <'a> ProxyStream<'a> {
             // send header
             self.write(&[0u8; 2]).await?;
             for (target_addr, target_port) in addr_pool {
-                if let Err(e) = self.handle_tcp_outbound(target_addr, target_port).await {
-                    console_error!("error handling tcp: {}", e)
+                match self.handle_tcp_outbound(target_addr, target_port).await {
+                    Ok(()) => break,
+                    Err(e) => console_error!("error handling tcp: {}", e),
                 }
             }
         } else {
