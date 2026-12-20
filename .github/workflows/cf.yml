@@ -16,6 +16,8 @@ jobs:
     environment: cf
     steps:
       - uses: actions/checkout@v4
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v2
       - name: deploy
         uses: cloudflare/wrangler-action@v3
         with:
